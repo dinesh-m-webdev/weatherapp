@@ -1,65 +1,22 @@
-const FORECAST_URL =
-  import.meta.env.VITE_FORECAST_API_URL || "https://api.open-meteo.com/v1/forecast";
-const GEOCODING_URL =
-  import.meta.env.VITE_GEOCODING_API_URL || "https://geocoding-api.open-meteo.com/v1/search";
-const REVERSE_URL =
-  import.meta.env.VITE_REVERSE_GEOCODING_API_URL ||
-  "https://api.bigdatacloud.net/data/reverse-geocode-client";
 
-async function getJSON(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Request failed (${res.status}). Please try again.`);
-  return res.json();
-}
+import getCity from "./geoapifyService";
 
-/** "Dhaka" -> { name, country, latitude, longitude } */
-export async function geocodeCity(name) {
-  const params = new URLSearchParams({ name, count: 1, language: "en" });
-  const data = await getJSON(`${GEOCODING_URL}?${params}`);
-  const hit = data.results?.[0];
-  if (!hit) throw new Error(`No city found for “${name}”.`);
-  return {
-    name: hit.name,
-    country: hit.country || "",
-    latitude: hit.latitude,
-    longitude: hit.longitude,
-  };
-}
+export async function GetWeather(city) {
+  // Get coordinates from Geoapify
+  const { lat, lon,name,state,country } = await getCity(city);
+  const locationName={name,state,country};
 
-/** Coordinates -> place name. Falls back to a generic label if lookup fails. */
-export async function reverseGeocode(latitude, longitude) {
-  try {
-    const params = new URLSearchParams({ latitude, longitude, localityLanguage: "en" });
-    const d = await getJSON(`${REVERSE_URL}?${params}`);
-    return {
-      name: d.city || d.locality || "Your location",
-      country: d.countryName || "",
-      latitude,
-      longitude,
-    };
-  } catch {
-    return { name: "Your location", country: "", latitude, longitude };
+  // Fetch weather from Open-Meteo
+  const response = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to fetch weather data");
   }
-}
 
-/** Raw current + hourly + 7-day data for a place. */
-export function fetchForecast({ latitude, longitude }) {
-  const params = new URLSearchParams({
-    latitude,
-    longitude,
-    current: [
-      "temperature_2m",
-      "relative_humidity_2m",
-      "weather_code",
-      "surface_pressure",
-      "wind_speed_10m",
-      "visibility",
-      "is_day",
-    ].join(","),
-    hourly: "temperature_2m,weather_code,is_day",
-    daily: "weather_code,temperature_2m_max,temperature_2m_min",
-    timezone: "auto",
-    forecast_days: 7,
-  });
-  return getJSON(`${FORECAST_URL}?${params}`);
+  const data = await response.json();
+  console.log(data);
+
+  return {data,locationName};
 }
