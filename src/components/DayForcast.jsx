@@ -1,9 +1,28 @@
 
 import "../App.css";
-import { ArrowRight } from "lucide-react";
+// import { ArrowRight } from "lucide-react";
 
 export default function DayForcast({ weather }) {
-  if (!weather?.daily?.time) return null;
+
+  if (!weather?.daily?.time) 
+    return(
+         <section className="weekly-container">
+      <div className="weekly-header">
+        <h3>🌤️ 7-Day Forecast</h3>
+
+        {/* <button className="see-more">
+          See More <ArrowRight size={16} />
+        </button> */}
+      </div>
+
+      <div className="weekly-list-none">
+         <h1>--</h1>
+
+          
+        
+      </div>
+    </section>  
+    );
 
   const days = weather.daily.time.slice(0, 7);
 
@@ -12,9 +31,9 @@ export default function DayForcast({ weather }) {
       <div className="weekly-header">
         <h3>🌤️ 7-Day Forecast</h3>
 
-        <button className="see-more">
+        {/* <button className="see-more">
           See More <ArrowRight size={16} />
-        </button>
+        </button> */}
       </div>
 
       <div className="weekly-list">

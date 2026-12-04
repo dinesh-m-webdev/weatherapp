@@ -1,13 +1,28 @@
 import "../App.css";
-import { ChevronRight } from "lucide-react";
+// import { ChevronRight } from "lucide-react";
 
 export default function HourlyForcast({ weather }) {
 
-  if (!weather?.hourly) return null;
+  if (!weather?.hourly) 
+    return (  <div className="hour-forcast">
+
+      <div className="hour-forcast-heading">
+        <h4>Hourly Forecast</h4>
+         
+      </div>
+      <div className="hour-forcast-containers">
+        <div className="hourly-list">
+             <h1 style={{color:'white'}}>--</h1>
+        </div>
+      </div>
+    </div>
+  );
+      
+    
 
 const selectedHours = [0, 3, 6, 9, 12, 15, 18, 21];
 
-const hours = weather.hourly.time
+const hours = !weather?"--":weather.hourly.time
   .filter((time) =>
     selectedHours.includes(Number(time.slice(11, 13)))
   )
@@ -19,8 +34,8 @@ const hours = weather.hourly.time
         <h4>Hourly Forecast</h4>
 
         <div>
-          <span>Next 24 Hours</span>
-          <ChevronRight size={16} />
+          {/* <span>Next 24 Hours</span>
+          <ChevronRight size={16} /> */}
         </div>
       </div>
 
@@ -36,16 +51,16 @@ const hours = weather.hourly.time
                 {new Date(time).toLocaleTimeString("en-US", {
                   hour: "numeric",
                   hour12: true,
-                  timeZone: weather.timezone
+                  timeZone:!weather?"--": weather.timezone
                 })}
               </p>
 
               <span>
-                {getWeatherIcon(weather.hourly.weather_code[index])}
+                {getWeatherIcon(!weather?"--": weather.hourly.weather_code[index])}
               </span>
 
               <h4>
-                {weather.hourly.temperature_2m[index]}°C
+                {!weather?"--": weather.hourly.temperature_2m[index]}°C
               </h4>
 
             </div>

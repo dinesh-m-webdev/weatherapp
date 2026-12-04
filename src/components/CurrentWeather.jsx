@@ -4,7 +4,7 @@ import {MapPin,Droplets,ThermometerSun } from "lucide-react";
 import { getWeatherCondition } from "../utils/weathercode";
 
 export default function CurrentWeather({weather,location}){
- 
+ console.log(location);
 const icon = !weather?"--":getWeatherIcon(
   weather.current.weather_code,
   weather.current.is_day);
@@ -14,12 +14,12 @@ return(
     <div className="current-weather">
 
         <div className="cur-top">
-        <h1><MapPin size={22} color="#b8cde8"/>{!weather?"--":location.name+","+location.state+","+location.country+"."}</h1>
+        <h1><MapPin size={35} color="#b8cde8"/><span>{!weather?"--":location.name+","+location.state+","+location.country+"."}</span></h1>
          <p>updated a few seconds ago</p>
          </div>  
 
          <div className="cur-middle">
-         <div>
+         <div className="temperature-container">
             <h1>{!weather?"--":weather.current.temperature_2m+"°C"}</h1>
             <h3>{!weather?"--":getWeatherCondition(weather.current.weather_code)}</h3>
             
